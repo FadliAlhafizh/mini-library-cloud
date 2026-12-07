@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masuk · Nama Aplikasi</title>
+<style>
+  :root {
+    --header: #4f6288;
+    --page: #e8d9c8;
+    --card: #fffcf8;
+    --ink: #243049;
+    --muted: #5d6677;
+    --line: #c9c2b8;
+    --accent: #f47a20;
+    --accent-dark: #d9650f;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--page);
+    color: var(--ink);
+  }
+  header {
+    background: var(--header);
+    color: #fff;
+    padding: 14px 40px;
+  }
+  header strong { display: block; font-size: 12px; letter-spacing: .02em; }
+  header span { font-size: 10px; opacity: .85; }
+
+  main {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 32px 16px;
+  }
+  .card {
+    width: 100%;
+    max-width: 360px;
+    background: var(--card);
+    border-radius: 6px;
+    padding: 28px 26px;
+    box-shadow: 0 1px 3px rgba(36, 48, 73, .12);
+  }
+  h1 { font-size: 22px; line-height: 1.2; }
+  .sub { margin: 8px 0 22px; font-size: 13px; color: var(--muted); }
+
+  label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 600; }
+  .field { margin-bottom: 16px; }
+  .input-wrap { position: relative; }
+  input[type="email"], input[type="password"], input[type="text"] {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+  }
+  input::placeholder { color: #98a0ad; }
+  input:focus-visible, button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--header);
+    outline-offset: 2px;
+  }
+  .toggle {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 4px 6px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--muted);
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: -2px 0 18px;
+    font-size: 12px;
+  }
+  .row label { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 400; cursor: pointer; }
+  .row input { width: 14px; height: 14px; accent-color: var(--accent); }
+  a { color: var(--ink); }
+
+  .btn {
+    display: block;
+    width: 100%;
+    height: 42px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    line-height: 40px;
+  }
+  .btn-primary { color: #1f1408; background: var(--accent); border: 1px solid var(--accent); }
+  .btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+  .btn-outline { color: var(--ink); background: #fff; border: 1px solid var(--line); font-weight: 500; }
+  .btn-outline:hover { background: #f6f1ea; }
+
+  .register { margin: 22px 0 10px; text-align: center; font-size: 12px; color: var(--muted); }
+  .error { display: none; margin-bottom: 14px; font-size: 12px; color: #b3261e; }
+  .error.show { display: block; }
+
+  @media (max-width: 480px) {
+    header { padding: 12px 20px; }
+    .card { padding: 24px 20px; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <strong>NAMA APLIKASI</strong>
+    <span>Di sini</span>
+  </header>
+
+  <main>
+    <section class="card" aria-labelledby="judul">
+      <h1 id="judul">Selamat datang</h1>
+      <p class="sub">Masuk untuk melanjutkan ke akun Anda.</p>
+
+      <form id="form-login" novalidate>
+        <p class="error" id="pesan-error" role="alert">Email atau kata sandi belum diisi.</p>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" placeholder="nama@email.com" autocomplete="email" required>
+        </div>
+
+        <div class="field">
+          <label for="sandi">Kata sandi</label>
+          <div class="input-wrap">
+            <input type="password" id="sandi" name="sandi" placeholder="Masukkan kata sandi" autocomplete="current-password" required>
+            <button type="button" class="toggle" id="toggle-sandi" aria-controls="sandi" aria-pressed="false">Lihat</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <label><input type="checkbox" name="ingat"> Ingat saya</label>
+          <a href="#">Lupa kata sandi?</a>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Masuk</button>
+      </form>
+
+      <p class="register">Belum punya akun?</p>
+      <a href="#" class="btn btn-outline">Buat akun baru</a>
+    </section>
+  </main>
+
+<script>
+  const sandi = document.getElementById('sandi');
+  const toggle = document.getElementById('toggle-sandi');
+  toggle.addEventListener('click', () => {
+    const tampil = sandi.type === 'password';
+    sandi.type = tampil ? 'text' : 'password';
+    toggle.textContent = tampil ? 'Sembunyi' : 'Lihat';
+    toggle.setAttribute('aria-pressed', tampil);
+  });
+
+  document.getElementById('form-login').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const kosong = !document.getElementById('email').value.trim() || !sandi.value;
+    document.getElementById('pesan-error').classList.toggle('show', kosong);
+    if (!kosong) {
+      // TODO: kirim data ke server di sini (fetch/axios)
+      alert('Form valid. Sambungkan ke backend Anda.');
+    }
+  });
+</script>
+</body>
+</html>
