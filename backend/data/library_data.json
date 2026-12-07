@@ -1,0 +1,31 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "Andi Pratama",
+      "email": "andi@example.com",
+      "member_code": "MBR-001",
+      "status": "active"
+    }
+  ],
+  "books": [
+    {
+      "id": 101,
+      "title": "Clean Code",
+      "author": "Robert C. Martin",
+      "isbn": "978-0132350884",
+      "total_copies": 5,
+      "available_copies": 4
+    }
+  ],
+  "borrow_records": [
+    {
+      "id": 5001,
+      "user_id": 1,
+      "book_id": 101,
+      "borrow_date": "2026-11-20",
+      "due_date": "2026-11-27",
+      "status": "borrowed"
+    }
+  ]
+}
