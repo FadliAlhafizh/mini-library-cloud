@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profil tim · Lembar</title>
+<script>
+  // Penjaga halaman: belum login → kembali ke halaman login
+  try { if (!localStorage.getItem('lembar_sesi')) location.replace('login.html'); }
+  catch (e) { location.replace('login.html'); }
+</script>
+<style>
+  :root {
+    --side: #4f6288;
+    --side-dark: #435577;
+    --page: #e8d9c8;
+    --card: #fffcf8;
+    --hero: #f7eee3;
+    --ink: #243049;
+    --muted: #5d6677;
+    --line: #e4dccf;
+    --accent: #f47a20;
+    --accent-soft: #fde6d3;
+    --blue-soft: #e3e8f2;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--page); }
+  svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* Sidebar */
+  .sidebar {
+    position: fixed; inset: 0 auto 0 0; width: 232px;
+    display: flex; flex-direction: column;
+    background: var(--side); color: #fff; padding: 20px 14px; z-index: 20;
+    transition: transform .2s;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 6px 22px; }
+  .brand-logo { width: 34px; height: 34px; border-radius: 8px; background: var(--accent); display: grid; place-items: center; color: #fff; }
+  .brand-logo svg { width: 18px; height: 18px; }
+  .brand strong { display: block; font-size: 18px; line-height: 1.1; }
+  .brand span { font-size: 10px; opacity: .85; }
+  .group { margin: 4px 0 18px; }
+  .group h2 { padding: 0 8px; margin-bottom: 8px; font-size: 10px; letter-spacing: .1em; color: #c9d3e8; font-weight: 700; }
+  .nav a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; margin-bottom: 2px; border-radius: 6px; font-size: 13px; color: #e6ebf6; }
+  .nav a:hover { background: var(--side-dark); }
+  .nav a[aria-current="page"] { background: var(--page); color: var(--ink); font-weight: 600; }
+  .nav a[aria-current="page"]::after { content: ""; margin-left: auto; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .side-foot { margin-top: auto; padding: 0 4px; }
+  .side-foot a { display: flex; align-items: center; gap: 8px; padding: 10px; margin-bottom: 10px; font-size: 12px; border: 1px solid rgba(255,255,255,.25); border-radius: 6px; }
+  .side-foot a:hover { background: var(--side-dark); }
+  .side-foot small { display: block; padding: 0 4px; font-size: 9px; letter-spacing: .08em; color: #c9d3e8; }
+
+  /* Konten */
+  .content { margin-left: 232px; min-height: 100vh; }
+  .topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 28px; background: #fff; border-bottom: 1px solid var(--line); }
+  .menu-btn { display: none; border: 0; background: none; padding: 6px; }
+  .crumbs { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .crumbs b { color: var(--ink); font-weight: 600; }
+  .user { position: relative; margin-left: auto; }
+  .user-btn { display: flex; align-items: center; gap: 10px; padding: 4px 6px; background: none; border: 0; border-radius: 6px; text-align: left; }
+  .user-btn:hover { background: #f3efe8; }
+  .avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--blue-soft); color: var(--side); display: grid; place-items: center; }
+  .user-btn strong { display: block; font-size: 12px; }
+  .user-btn small { font-size: 10px; color: var(--muted); }
+  .menu { display: none; position: absolute; right: 0; top: calc(100% + 6px); min-width: 160px; padding: 6px; background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 20px rgba(36,48,73,.15); }
+  .menu.open { display: block; }
+  .menu button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 10px; font-size: 13px; background: none; border: 0; border-radius: 6px; text-align: left; }
+  .menu button:hover { background: #f3efe8; }
+
+  main { max-width: 960px; padding: 28px; }
+  .hero { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 32px; background: var(--hero); border-radius: 14px; overflow: hidden; }
+  .eyebrow { display: flex; align-items: center; gap: 8px; font-size: 10px; letter-spacing: .12em; font-weight: 700; color: var(--accent); }
+  .eyebrow::before { content: ""; width: 16px; height: 2px; background: var(--accent); }
+  .hero h1 { margin: 6px 0; font-size: 34px; line-height: 1.1; }
+  .hero p { font-size: 13px; color: var(--muted); }
+  .hero svg { width: 170px; height: auto; flex: none; }
+
+  .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 28px 0 14px; }
+  .section-head h2 { font-size: 19px; }
+  .section-head p { margin-top: 2px; font-size: 12px; color: var(--muted); }
+  .pill { padding: 4px 12px; font-size: 11px; background: #fff; border-radius: 999px; white-space: nowrap; }
+
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .member { padding: 16px 20px; background: var(--card); border-radius: 10px; box-shadow: 0 1px 2px rgba(36,48,73,.08); }
+  .member-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .num { padding: 3px 8px; font-size: 11px; font-weight: 600; border-radius: 4px; background: var(--blue-soft); color: var(--side); }
+  .member:nth-child(odd) .num { background: var(--accent-soft); color: #c4590c; }
+  .tag { font-size: 9px; letter-spacing: .1em; font-weight: 700; color: var(--muted); }
+  .member h3 { font-size: 17px; line-height: 1.3; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .nim { display: flex; gap: 10px; padding-top: 12px; font-size: 12px; }
+  .nim span { font-size: 9px; letter-spacing: .1em; font-weight: 700; color: var(--muted); align-self: center; }
+
+  .scrim { display: none; }
+  @media (max-width: 860px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: none; }
+    .scrim.open { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 15; }
+    .content { margin-left: 0; }
+    .menu-btn { display: block; }
+    .topbar { padding: 0 16px; }
+    main { padding: 16px; }
+    .hero { padding: 20px; }
+    .hero svg { display: none; }
+    .hero h1 { font-size: 28px; }
+    .grid { grid-template-columns: 1fr; }
+    .user-btn div { display: none; }
+  }
+</style>
+</head>
+<body>
+<!-- Ikon -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+</svg>
+
+<aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+  <div class="brand">
+    <div class="brand-logo"><svg class="i"><use href="#i-book"/></svg></div>
+    <div><strong>Lembar</strong><span>Pustaka Digital</span></div>
+  </div>
+
+  <nav class="nav">
+    <div class="group">
+      <h2>RUANG KERJA</h2>
+      <a href="#"><svg class="i"><use href="#i-grid"/></svg>Ringkasan</a>
+      <a href="#"><svg class="i"><use href="#i-book"/></svg>Katalog buku</a>
+      <a href="#"><svg class="i"><use href="#i-tag"/></svg>Kategori</a>
+      <a href="#"><svg class="i"><use href="#i-user"/></svg>Penerbit</a>
+    </div>
+    <div class="group">
+      <h2>ADMINISTRASI</h2>
+      <a href="profil.html" aria-current="page"><svg class="i"><use href="#i-users"/></svg>Profil tim</a>
+      <a href="#"><svg class="i"><use href="#i-history"/></svg>Riwayat aktivitas</a>
+      <a href="#"><svg class="i"><use href="#i-sliders"/></svg>Pengaturan</a>
+    </div>
+  </nav>
+
+  <div class="side-foot">
+    <a href="#"><svg class="i"><use href="#i-help"/></svg>Pusat bantuan</a>
+    <small>LEMBAR | EDISI ADMIN</small>
+  </div>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<div class="content">
+  <header class="topbar">
+    <button class="menu-btn" id="menu-btn" aria-label="Buka menu"><svg class="i"><use href="#i-menu"/></svg></button>
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <span>Ruang kerja</span><svg class="i" style="width:12px;height:12px"><use href="#i-right"/></svg><b>Profil tim</b>
+    </nav>
+    <div class="user">
+      <button class="user-btn" id="user-btn" aria-haspopup="true" aria-expanded="false">
+        <span class="avatar"><svg class="i"><use href="#i-user"/></svg></span>
+        <div><strong id="user-nama">Admin Pustaka</strong><small>Administrator</small></div>
+        <svg class="i" style="width:14px;height:14px"><use href="#i-chev"/></svg>
+      </button>
+      <div class="menu" id="user-menu">
+        <button id="logout"><svg class="i"><use href="#i-out"/></svg>Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <p class="eyebrow">TIM LEMBAR</p>
+        <h1>Profil tim</h1>
+        <p>Kenali anggota tim Lembar, pengelola katalog buku digital.</p>
+      </div>
+      <svg viewBox="0 0 180 130" aria-hidden="true">
+        <circle cx="92" cy="66" r="52" fill="#f1dfcd"/>
+        <path d="M92 40c-14-8-34-8-48-2v58c14-6 34-6 48 2z" fill="#fff" stroke="#4f6288" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M92 40c14-8 34-8 48-2v58c-14-6-34-6-48 2z" fill="#fff" stroke="#4f6288" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M118 36v26l7-5 7 5V34z" fill="#f47a20"/>
+        <path d="M54 54c10-2 20 0 30 4M54 66c10-2 20 0 30 4M100 58c10-4 20-6 30-4M100 70c10-4 20-6 30-4" stroke="#c9c2b8" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <g stroke="#f47a20" stroke-width="2" stroke-linecap="round"><path d="M20 40v8M16 44h8M162 24v8M158 28h8M150 100v8M146 104h8"/></g>
+      </svg>
+    </section>
+
+    <div class="section-head">
+      <div>
+        <h2>Anggota tim</h2>
+        <p>Nama lengkap dan nomor induk mahasiswa (NIM).</p>
+      </div>
+      <span class="pill" id="jumlah">4 anggota</span>
+    </div>
+
+    <div class="grid" id="daftar"></div>
+  </main>
+</div>
+
+<script>
+  // Data anggota tim — ubah di sini
+  const ANGGOTA = [
+    { nama: 'Devina Agustin Suherman', nim: '103042400092' },
+    { nama: 'Lale Ananda Alifa', nim: '1301213018' },
+    { nama: 'Muhammad Fadli Al Hafizh Wibiksana', nim: '103042400009' },
+    { nama: 'Gilang Kharisma Parahyang', nim: '103042310061' },
+  ];
+
+  document.getElementById('jumlah').textContent = ANGGOTA.length + ' anggota';
+  document.getElementById('daftar').innerHTML = ANGGOTA.map((a, i) => `
+    <article class="member">
+      <div class="member-top">
+        <span class="num">${String(i + 1).padStart(2, '0')}</span>
+        <span class="tag">ANGGOTA TIM</span>
+      </div>
+      <h3></h3>
+      <p class="nim"><span>NIM</span>${a.nim}</p>
+    </article>`).join('');
+  document.querySelectorAll('.member h3').forEach((el, i) => { el.textContent = ANGGOTA[i].nama; });
+
+  // Nama pengguna dari sesi login
+  try {
+    const sesi = JSON.parse(localStorage.getItem('lembar_sesi'));
+    if (sesi && sesi.nama) document.getElementById('user-nama').textContent = sesi.nama;
+  } catch (e) {}
+
+  // Menu pengguna & keluar
+  const btn = document.getElementById('user-btn');
+  const menu = document.getElementById('user-menu');
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const buka = menu.classList.toggle('open');
+    btn.setAttribute('aria-expanded', buka);
+  });
+  document.addEventListener('click', () => { menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); });
+  document.getElementById('logout').addEventListener('click', () => {
+    localStorage.removeItem('lembar_sesi');
+    location.href = 'login.html';
+  });
+
+  // Sidebar di layar kecil
+  const side = document.getElementById('sidebar');
+  const scrim = document.getElementById('scrim');
+  const tutup = () => { side.classList.remove('open'); scrim.classList.remove('open'); };
+  document.getElementById('menu-btn').addEventListener('click', () => { side.classList.add('open'); scrim.classList.add('open'); });
+  scrim.addEventListener('click', tutup);
+</script>
+</body>
+</html>
