@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Masuk · Nama Aplikasi</title>
+<title>Masuk · Mini Library</title>
 <style>
   :root {
     --header: #4f6288;
@@ -122,8 +122,8 @@
 </head>
 <body>
   <header>
-    <strong>NAMA APLIKASI</strong>
-    <span>Di sini</span>
+    <strong>Mini Library</strong>
+    <span>Kelompok 4</span>
   </header>
 
   <main>
@@ -156,7 +156,7 @@
       </form>
 
       <p class="register">Belum punya akun?</p>
-      <a href="#" class="btn btn-outline">Buat akun baru</a>
+      <a href="register.html" class="btn btn-outline">Buat akun baru</a>
     </section>
   </main>
 
@@ -170,14 +170,34 @@
     toggle.setAttribute('aria-pressed', tampil);
   });
 
+  // Akun demo + akun hasil registrasi (disimpan di localStorage oleh register.html)
+  const AKUN_DEMO = { nama: 'Admin Pustaka', email: 'admin@gmail.com', sandi: 'admin12345' };
+  const ambilAkun = () => {
+    try { return JSON.parse(localStorage.getItem('lembar_akun')) || []; }
+    catch (e) { return []; }
+  };
+
+  // Kalau sudah login, langsung ke profil
+  try { if (localStorage.getItem('lembar_sesi')) location.replace('profil.html'); } catch (e) {}
+
   document.getElementById('form-login').addEventListener('submit', (e) => {
     e.preventDefault();
-    const kosong = !document.getElementById('email').value.trim() || !sandi.value;
-    document.getElementById('pesan-error').classList.toggle('show', kosong);
-    if (!kosong) {
-      // TODO: kirim data ke server di sini (fetch/axios)
-      alert('Form valid. Sambungkan ke backend Anda.');
-    }
+
+    const pesan = document.getElementById('pesan-error');
+    const email = document.getElementById('email').value.trim().toLowerCase();
+    const tampilkan = (teks) => { pesan.textContent = teks; pesan.classList.add('show'); };
+
+    // 1. Cek kolom kosong
+    if (!email || !sandi.value) return tampilkan('Email atau kata sandi belum diisi.');
+
+    // 2. Cek email dan kata sandi
+    const akun = [AKUN_DEMO, ...ambilAkun()]
+      .find((a) => a.email === email && a.sandi === sandi.value);
+    if (!akun) return tampilkan('Email atau kata sandi salah.');
+
+    // 3. Simpan sesi lalu pindah ke halaman profil
+    localStorage.setItem('lembar_sesi', JSON.stringify({ nama: akun.nama, email: akun.email }));
+    location.href = 'profile.html';
   });
 </script>
 </body>
