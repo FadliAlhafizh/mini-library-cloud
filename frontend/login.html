@@ -177,8 +177,8 @@
     catch (e) { return []; }
   };
 
-  // Kalau sudah login, langsung ke profil
-  try { if (localStorage.getItem('lembar_sesi')) location.replace('profil.html'); } catch (e) {}
+  // Kalau sudah login, langsung ke profile
+  try { if (localStorage.getItem('lembar_sesi')) location.replace('profile.html'); } catch (e) {}
 
   document.getElementById('form-login').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -195,7 +195,7 @@
       .find((a) => a.email === email && a.sandi === sandi.value);
     if (!akun) return tampilkan('Email atau kata sandi salah.');
 
-    // 3. Simpan sesi lalu pindah ke halaman profil
+    // 3. Simpan sesi lalu pindah ke halaman profile
     localStorage.setItem('lembar_sesi', JSON.stringify({ nama: akun.nama, email: akun.email }));
     location.href = 'profile.html';
   });
