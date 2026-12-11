@@ -143,7 +143,7 @@
           <label for="sandi">Kata sandi</label>
           <div class="input-wrap">
             <input type="password" id="sandi" name="sandi" placeholder="Masukkan kata sandi" autocomplete="current-password" required>
-            <button type="button" class="toggle" id="toggle-sandi" aria-controls="sandi" aria-pressed="false">Lihat</button>
+            <button type="button" class="toggle" id="toggle-sandi" aria-controls="sandi" aria-pressed="false">See</button>
           </div>
         </div>
 
@@ -166,7 +166,7 @@
   toggle.addEventListener('click', () => {
     const tampil = sandi.type === 'password';
     sandi.type = tampil ? 'text' : 'password';
-    toggle.textContent = tampil ? 'Sembunyi' : 'Lihat';
+    toggle.textContent = tampil ? 'Hide' : 'See';
     toggle.setAttribute('aria-pressed', tampil);
   });
 
