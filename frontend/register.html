@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Buat akun baru · Nama Aplikasi</title>
+<title>Buat akun baru · Mini Library</title>
 <style>
   :root {
     --header: #4f6288;
@@ -15,8 +15,9 @@
     --accent: #f47a20;
     --accent-dark: #d9650f;
     --danger: #b3261e;
+    --ok: #166534;
   }
-  * { box-sizing: border-box; margin: 0; }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; }
   body {
     min-height: 100vh;
     display: flex;
@@ -25,9 +26,27 @@
     background: var(--page);
     color: var(--ink);
   }
-  header { background: var(--header); color: #fff; padding: 14px 40px; }
+  header {
+    background: var(--header);
+    color: #fff;
+    padding: 14px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
   header strong { display: block; font-size: 12px; letter-spacing: .02em; }
   header span { font-size: 10px; opacity: .85; }
+  .team-link {
+    color: #fff;
+    font-size: 12px;
+    text-decoration: none;
+    padding: 6px 10px;
+    border: 1px solid rgba(255, 255, 255, .35);
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .team-link:hover { background: rgba(255, 255, 255, .12); }
 
   main { flex: 1; display: grid; place-items: center; padding: 32px 16px; }
   .card {
@@ -100,6 +119,11 @@
   .btn-outline:hover { background: #f6f1ea; }
   .login { margin: 22px 0 10px; text-align: center; font-size: 12px; color: var(--muted); }
 
+  .notice { display: none; margin-bottom: 14px; font-size: 12px; padding: 10px 12px; border-radius: 4px; }
+  .notice.show { display: block; }
+  .notice.err { background: #fee2e2; color: var(--danger); }
+  .notice.ok { background: #dcfce7; color: var(--ok); }
+
   @media (max-width: 480px) {
     header { padding: 12px 20px; }
     .card { padding: 24px 20px; }
@@ -108,14 +132,19 @@
 </head>
 <body>
   <header>
-    <strong>Mini Library</strong>
-    <span>Kelompok 4</span>
+    <div>
+      <strong>Mini Library</strong>
+      <span>Kelompok 4</span>
+    </div>
+    <a class="team-link" href="anggota.html">Profil Anggota</a>
   </header>
 
   <main>
     <section class="card" aria-labelledby="judul">
       <h1 id="judul">Buat akun baru</h1>
-      <p class="sub">Daftar untuk mulai menggunakan aplikasi.</p>
+      <p class="sub">Daftar untuk mulai menggunakan Mini Library.</p>
+
+      <p class="notice" id="notice" role="alert"></p>
 
       <form id="form-daftar" novalidate>
         <div class="field" data-field="nama">
@@ -172,8 +201,10 @@
     });
   });
 
-  // Validasi
+  // Validasi & simpan akun ke localStorage (sinkron dengan login.html)
   const form = document.getElementById('form-daftar');
+  const notice = document.getElementById('notice');
+
   const tandai = (nama, salah) => {
     const field = form.querySelector(`[data-field="${nama}"]`);
     field.classList.toggle('invalid', salah);
@@ -181,22 +212,48 @@
     return salah;
   };
 
+  const tampilNotice = (teks, tipe) => {
+    notice.textContent = teks;
+    notice.className = `notice show ${tipe}`;
+  };
+
+  const ambilAkun = () => {
+    try { return JSON.parse(localStorage.getItem('lembar_akun')) || []; }
+    catch (e) { return []; }
+  };
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
+    notice.className = 'notice';
+
     const v = (id) => document.getElementById(id).value;
-    const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email').trim());
+    const nama = v('nama').trim();
+    const email = v('email').trim().toLowerCase();
+    const sandi = v('sandi');
+    const konfirmasi = v('konfirmasi');
+    const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
     const adaError = [
-      tandai('nama', !v('nama').trim()),
+      tandai('nama', !nama),
       tandai('email', !emailValid),
-      tandai('sandi', v('sandi').length < 8),
-      tandai('konfirmasi', v('konfirmasi') !== v('sandi') || !v('konfirmasi')),
+      tandai('sandi', sandi.length < 8),
+      tandai('konfirmasi', konfirmasi !== sandi || !konfirmasi),
     ].some(Boolean);
 
-    if (!adaError) {
-      // TODO: kirim data ke server di sini (fetch/axios)
-      alert('Form valid. Sambungkan ke backend Anda.');
+    if (adaError) return;
+
+    const daftarAkun = ambilAkun();
+    if (email === 'admin@gmail.com' || daftarAkun.some((a) => a.email === email)) {
+      return tampilNotice('Email sudah terdaftar. Silakan masuk ke akun Anda.', 'err');
     }
+
+    daftarAkun.push({ nama, email, sandi });
+    localStorage.setItem('lembar_akun', JSON.stringify(daftarAkun));
+
+    tampilNotice('Akun berhasil dibuat. Mengalihkan ke halaman login...', 'ok');
+    setTimeout(() => {
+      location.href = 'login.html';
+    }, 900);
   });
 </script>
 </body>

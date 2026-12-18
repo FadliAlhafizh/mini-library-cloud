@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lembar — Dashboard katalog</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#ecdcc9;--card:#fff;--hero:#f6ece2;--ink:#1e2a47;--muted:#6b7488;--line:#ece4da;--head:#f7ece2;
+  --accent:#f26b1d;--side:#4d5b7c;--side2:#3f4c6b;--chip:#e6ebf5;--chip-ink:#3a4a70;--warn:#fde6d3;--warn-ink:#c2410c;--input:#fdf9f4;
+  --ok-bg:#e3f5ec;--ok-ink:#166534;--err-bg:#fee2e2;--err-ink:#991b1b;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1b1f2b;--card:#252b3a;--hero:#2d3042;--ink:#eef0f6;--muted:#9aa3b8;--line:#343b4e;--head:#2d3345;
+  --side:#2b3348;--side2:#222a3d;--chip:#34405c;--chip-ink:#cfd8ee;--warn:#4a3226;--warn-ink:#ffb27d;--input:#1f2433;
+  --ok-bg:#1c3b2c;--ok-ink:#86efac;--err-bg:#4a2323;--err-ink:#fca5a5;}}
+:root[data-theme="dark"]{
+  --bg:#1b1f2b;--card:#252b3a;--hero:#2d3042;--ink:#eef0f6;--muted:#9aa3b8;--line:#343b4e;--head:#2d3345;
+  --side:#2b3348;--side2:#222a3d;--chip:#34405c;--chip-ink:#cfd8ee;--warn:#4a3226;--warn-ink:#ffb27d;--input:#1f2433;
+  --ok-bg:#1c3b2c;--ok-ink:#86efac;--err-bg:#4a2323;--err-ink:#fca5a5;}
+*{box-sizing:border-box;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:13px;display:flex;min-height:100vh}
+svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* sidebar */
+.side{width:210px;flex:none;background:linear-gradient(180deg,var(--side),var(--side2));color:#e8ecf6;padding:14px 10px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:10px;align-items:center;padding:6px 10px 18px}
+.logo{width:26px;height:26px;border-radius:7px;background:var(--accent);display:grid;place-items:center;color:#fff;font-size:15px}
+.brand b{font-size:17px;display:block;line-height:1.1;color:#fff}
+.brand small{font-size:9px;opacity:.75}
+.grp{font-size:9px;letter-spacing:.08em;opacity:.7;padding:12px 10px 6px;font-weight:600}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:#e8ecf6;text-decoration:none;font-size:12px;font-weight:500;position:relative}
+.nav a svg{font-size:14px;opacity:.9}
+.nav a.on{background:#38466a;font-weight:700;color:#fff}
+.nav a.on::after{content:"";position:absolute;right:10px;width:5px;height:5px;border-radius:50%;background:#ffb27d}
+.nav a:hover:not(.on){background:rgba(255,255,255,.08)}
+.side .foot{margin-top:auto;border-top:1px solid rgba(255,255,255,.15);padding:12px 10px 4px;font-size:11px}
+.foot a{display:flex;gap:8px;align-items:center;color:inherit;text-decoration:none;margin-bottom:12px}
+.foot small{font-size:8.5px;letter-spacing:.06em;opacity:.7}
+
+/* main */
+.main{flex:1;min-width:0}
+.top{background:var(--card);height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line)}
+.crumb{font-size:11px;color:var(--muted);display:flex;gap:10px;align-items:center}
+.crumb b{color:var(--ink);font-weight:700}
+.api-status{font-size:10px;padding:4px 8px;border-radius:99px;background:var(--chip);color:var(--chip-ink);font-weight:600}
+.api-status.ok{background:var(--ok-bg);color:var(--ok-ink)}
+.api-status.err{background:var(--err-bg);color:var(--err-ink)}
+.user{display:flex;align-items:center;gap:12px;font-size:10px;color:var(--muted)}
+.user-info{display:flex;align-items:center;gap:8px}
+.user b{display:block;color:var(--ink);font-size:11px}
+.avatar{width:22px;height:22px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-size:12px;color:var(--chip-ink)}
+.wrap{padding:14px 18px 24px;max-width:1100px;margin:0 auto}
+
+.hero{background:var(--hero);border-radius:16px;padding:20px 18px 20px 16px;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}
+.hero small{font-size:8.5px;letter-spacing:.1em;color:var(--accent);font-weight:700}
+.hero h1{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:4px 0 6px}
+.hero p{font-size:11px;color:var(--muted)}
+.hero .art{margin-left:auto;font-size:68px;color:var(--ink);opacity:.9}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:700;font-size:12px;display:flex;gap:8px;align-items:center}
+.btn:hover{filter:brightness(1.06)}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border-radius:12px;padding:12px 12px 10px;position:relative}
+.stat span{font-size:10px;color:var(--muted)}
+.stat strong{display:block;font-size:24px;font-weight:700;margin:6px 0 4px;letter-spacing:-.01em}
+.stat small{font-size:9px;color:var(--muted)}
+.stat i{position:absolute;right:10px;top:10px;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;background:var(--chip);color:var(--chip-ink);font-size:12px}
+.stat i.o{background:var(--warn);color:var(--warn-ink)}
+
+.panel{background:var(--card);border-radius:14px;padding:14px 0 0;overflow:hidden}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:0 14px 12px;gap:10px;flex-wrap:wrap}
+.ph h2{font-size:15px;font-weight:700;display:flex;gap:8px;align-items:center}
+.badge{font-size:9px;font-weight:600;background:var(--chip);color:var(--chip-ink);border-radius:6px;padding:3px 6px}
+.ghost{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:11px;font-weight:500;display:flex;gap:6px;align-items:center}
+.ghost:hover{background:var(--head)}
+.tools{display:flex;gap:8px;padding:0 14px 12px;flex-wrap:wrap}
+.search{flex:1;min-width:180px;display:flex;align-items:center;gap:8px;background:var(--input);border:1px solid var(--line);border-radius:8px;padding:0 10px;color:var(--muted)}
+.search input{border:0;background:none;outline:0;font:inherit;font-size:11px;color:var(--ink);padding:9px 0;width:100%}
+select{font:inherit;font-size:11px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th{background:var(--head);text-align:left;font-size:9.5px;font-weight:600;color:var(--muted);padding:9px 8px}
+td{padding:9px 8px;border-top:1px solid var(--line);font-size:10.5px;vertical-align:middle}
+th:first-child,td:first-child{padding-left:14px;width:28px}
+th:last-child,td:last-child{padding-right:14px}
+input[type=checkbox]{width:12px;height:12px;accent-color:var(--accent)}
+.book{display:flex;align-items:center;gap:8px}
+.cover{width:20px;height:28px;border-radius:3px;flex:none;display:grid;place-items:center;color:#fff;font-size:11px}
+.book b{display:block;font-size:11px;font-weight:700}
+.book small{font-size:9px;color:var(--muted)}
+.stok b{font-size:11.5px}.stok{color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:9px;font-weight:600;border-radius:99px;padding:3px 8px;background:var(--chip);color:var(--chip-ink)}
+.pill::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+.pill.w{background:var(--warn);color:var(--warn-ink)}
+.act-btns{display:flex;gap:6px}
+.act-btn{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:10px}
+.act-btn:hover{background:var(--head)}
+.act-btn.del{color:var(--err-ink);border-color:var(--err-bg)}
+.empty{padding:28px;text-align:center;color:var(--muted);font-size:11px;display:none}
+
+.pg{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-top:1px solid var(--line);font-size:10px;color:var(--muted);flex-wrap:wrap;gap:8px}
+
+/* modal */
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.backdrop.open{display:flex}
+.modal{background:var(--card);border-radius:14px;width:100%;max-width:420px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal h3{font-size:15px;font-weight:700;margin-bottom:12px}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:10.5px;color:var(--muted);margin-bottom:4px;font-weight:600}
+.field input{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--input);color:var(--ink);font:inherit;font-size:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+
+@media (max-width:900px){
+  .side{display:none}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .hero .art{display:none}
+  .hero h1{font-size:26px}
+}
+</style>
+</head>
+<body>
+<aside class="side">
+  <div class="brand"><div class="logo"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13C17 4 14 4.500 12 6zM12 6v13"/></svg></div><div><b>Lembar</b><small>Pustaka Digital</small></div></div>
+  <div class="grp">RUANG KERJA</div>
+  <nav class="nav">
+    <a href="dashboard.html" class="on"><svg viewBox="0 0 24 24"><path d="M5 4v16M9 4v16M13 6l4 14M19 5l-2 .5"/></svg>Katalog buku</a>
+    <a href="profile.html"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 5a3 3 0 010 6M22 20c0-3-2-5-4-5.500"/></svg>Profil anggota</a>
+  </nav>
+  <div class="grp">AKUN</div>
+  <nav class="nav">
+    <a href="login.html"><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>Halaman login</a>
+  </nav>
+  <div class="foot">
+    <small>LEMBAR / EDISI ADMIN</small>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="top">
+    <div class="crumb">Ruang kerja <span>›</span> <b>Katalog buku</b></div>
+    <div class="user">
+      <span id="apiStatus" class="api-status">Menghubungkan...</span>
+      <div class="user-info">
+        <div class="avatar"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.500"/><path d="M5 20c1-4 4-5 7-5s6 1 7 5"/></svg></div>
+        <div><b>Admin Pustaka</b>Administrator</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <small>MANAJEMEN KOLEKSI</small>
+        <h1>Katalog buku</h1>
+        <p>Kelola data buku, kategori, dan ketersediaan koleksi pustaka via REST API.</p>
+      </div>
+      <svg class="art" viewBox="0 0 24 24" style="stroke-width:1"><path d="M12 6c-2-1.500-5-2-8-1.500v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500v-13C17 4 14 4.500 12 6zM12 6v13"/></svg>
+      <button class="btn" id="btnAdd"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Tambah buku</button>
+    </section>
+
+    <section class="stats">
+      <div class="stat"><span>Total judul</span><i><svg viewBox="0 0 24 24"><path d="M5 4v16M9 4v16M13 6l4 14"/></svg></i><strong id="stTotal">0</strong><small>Data dari API</small></div>
+      <div class="stat"><span>Judul tersedia</span><i><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></i><strong id="stAvail">0</strong><small id="stAvailPct">0% dari total</small></div>
+      <div class="stat"><span>Dipinjam semua</span><i class="o"><svg viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg></i><strong id="stOut">0</strong><small id="stOutPct">0% dari total</small></div>
+      <div class="stat"><span>Total eksemplar</span><i><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/></svg></i><strong id="stCopies">0</strong><small>Seluruh stok</small></div>
+    </section>
+
+    <section class="panel">
+      <div class="ph">
+        <h2>Daftar buku <span class="badge" id="badgeCount">0 judul</span></h2>
+        <button class="ghost" id="btnExport"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Ekspor CSV</button>
+      </div>
+      <div class="tools">
+        <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Cari judul atau penulis..." aria-label="Cari buku"></label>
+        <select id="st" aria-label="Status"><option value="">Semua status</option><option value="Tersedia">Tersedia</option><option value="Dipinjam semua">Dipinjam semua</option></select>
+      </div>
+      <div class="scroll">
+      <table>
+        <thead><tr><th><input type="checkbox" id="all" aria-label="Pilih semua"></th><th>Judul buku</th><th>ID</th><th>Stok tersedia</th><th>Status</th><th>Aksi</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      </div>
+      <div class="empty" id="empty">Belum ada buku yang cocok atau data masih kosong.</div>
+      <div class="pg">
+        <span id="count">Menampilkan 0 judul</span>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Modal Tambah / Edit Buku -->
+<div class="backdrop" id="modalBackdrop">
+  <div class="modal">
+    <h3 id="modalTitle">Tambah buku</h3>
+    <form id="bookForm">
+      <input type="hidden" id="fId">
+      <div class="field">
+        <label for="fTitle">Judul buku</label>
+        <input id="fTitle" required placeholder="Contoh: Laut Bercerita">
+      </div>
+      <div class="field">
+        <label for="fAuthor">Penulis</label>
+        <input id="fAuthor" required placeholder="Contoh: Leila S. Chudori">
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="fTotal">Total stok</label>
+          <input id="fTotal" type="number" min="0" value="1" required>
+        </div>
+        <div class="field">
+          <label for="fAvail">Stok tersedia</label>
+          <input id="fAvail" type="number" min="0" value="1" required>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="ghost" id="btnCancel">Batal</button>
+        <button type="submit" class="btn">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// Ganti dengan URL Back-End VM Anda jika sudah deploy (mis. http://<IP-VM>:8000/api)
+const API_BASE_URL = "http://127.0.0.1:8000/api";
+const COLORS = ["#2a3f66", "#a9541f", "#4b5b85", "#6b4a2f", "#6f7fa8", "#8b5a2b"];
+
+let books = [];
+let filteredBooks = [];
+
+const tb = document.getElementById("rows");
+const q = document.getElementById("q");
+const st = document.getElementById("st");
+const apiStatus = document.getElementById("apiStatus");
+const modalBackdrop = document.getElementById("modalBackdrop");
+const bookForm = document.getElementById("bookForm");
+
+function escapeHtml(str) {
+  return String(str ?? "").replace(/[&<>"']/g, (m) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[m]);
+}
+
+function setStatus(text, type) {
+  apiStatus.textContent = text;
+  apiStatus.className = "api-status " + (type || "");
+}
+
+function updateStats() {
+  const total = books.length;
+  const avail = books.filter((b) => Number(b.available_copies) > 0).length;
+  const out = total - avail;
+  const copies = books.reduce((sum, b) => sum + (Number(b.total_copies) || 0), 0);
+
+  document.getElementById("stTotal").textContent = total;
+  document.getElementById("stAvail").textContent = avail;
+  document.getElementById("stAvailPct").textContent = total ? `${Math.round((avail / total) * 100)}% dari total` : "0% dari total";
+  document.getElementById("stOut").textContent = out;
+  document.getElementById("stOutPct").textContent = total ? `${Math.round((out / total) * 100)}% dari total` : "0% dari total";
+  document.getElementById("stCopies").textContent = copies;
+  document.getElementById("badgeCount").textContent = `${total} judul`;
+}
+
+function render() {
+  const k = q.value.trim().toLowerCase();
+  filteredBooks = books.filter((b) => {
+    const statusText = Number(b.available_copies) > 0 ? "Tersedia" : "Dipinjam semua";
+    const matchText = !k || `${b.title} ${b.author}`.toLowerCase().includes(k);
+    const matchStatus = !st.value || statusText === st.value;
+    return matchText && matchStatus;
+  });
+
+  tb.innerHTML = filteredBooks.map((b, idx) => {
+    const avail = Number(b.available_copies) || 0;
+    const total = Number(b.total_copies) || 0;
+    const out = avail === 0;
+    const color = COLORS[idx % COLORS.length];
+    return `<tr>
+      <td><input type="checkbox" class="r" aria-label="Pilih ${escapeHtml(b.title)}"></td>
+      <td><div class="book"><div class="cover" style="background:${color}"></div><div><b>${escapeHtml(b.title)}</b><small>${escapeHtml(b.author)}</small></div></div></td>
+      <td>#${escapeHtml(b.id)}</td>
+      <td class="stok"><b style="color:var(--ink)">${avail}</b> / ${total}</td>
+      <td><span class="pill ${out ? "w" : ""}">${out ? "Dipinjam semua" : "Tersedia"}</span></td>
+      <td>
+        <div class="act-btns">
+          <button class="act-btn" onclick="openEdit(${Number(b.id)})">Edit</button>
+          <button class="act-btn del" onclick="deleteBook(${Number(b.id)})">Hapus</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("empty").style.display = filteredBooks.length ? "none" : "block";
+  document.getElementById("count").textContent = `Menampilkan ${filteredBooks.length} dari ${books.length} judul`;
+  document.getElementById("all").checked = false;
+  updateStats();
+}
+
+async function fetchBooks() {
+  setStatus("Memuat data...", "");
+  try {
+    const res = await fetch(`${API_BASE_URL}/books`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    books = Array.isArray(data) ? data : (data.books || []);
+    setStatus("API Terhubung", "ok");
+    render();
+  } catch (err) {
+    setStatus("API Offline", "err");
+    console.error("Gagal mengambil buku:", err);
+    render();
+  }
+}
+
+function openAdd() {
+  document.getElementById("modalTitle").textContent = "Tambah buku";
+  document.getElementById("fId").value = "";
+  bookForm.reset();
+  document.getElementById("fTotal").value = 1;
+  document.getElementById("fAvail").value = 1;
+  modalBackdrop.classList.add("open");
+}
+
+function openEdit(id) {
+  const b = books.find((item) => Number(item.id) === Number(id));
+  if (!b) return;
+  document.getElementById("modalTitle").textContent = "Edit buku";
+  document.getElementById("fId").value = b.id;
+  document.getElementById("fTitle").value = b.title || "";
+  document.getElementById("fAuthor").value = b.author || "";
+  document.getElementById("fTotal").value = b.total_copies ?? 0;
+  document.getElementById("fAvail").value = b.available_copies ?? 0;
+  modalBackdrop.classList.add("open");
+}
+
+function closeModal() {
+  modalBackdrop.classList.remove("open");
+}
+
+async function saveBook(e) {
+  e.preventDefault();
+  const id = document.getElementById("fId").value;
+  const payload = {
+    title: document.getElementById("fTitle").value.trim(),
+    author: document.getElementById("fAuthor").value.trim(),
+    total_copies: Number(document.getElementById("fTotal").value),
+    available_copies: Number(document.getElementById("fAvail").value),
+  };
+
+  try {
+    const url = id ? `${API_BASE_URL}/books/${id}` : `${API_BASE_URL}/books`;
+    const method = id ? "PUT" : "POST";
+    const res = await fetch(url, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.error || `HTTP ${res.status}`);
+    }
+    closeModal();
+    await fetchBooks();
+  } catch (err) {
+    alert(`Gagal menyimpan buku: ${err.message}`);
+  }
+}
+
+async function deleteBook(id) {
+  if (!confirm("Yakin ingin menghapus buku ini?")) return;
+  try {
+    const res = await fetch(`${API_BASE_URL}/books/${id}`, { method: "DELETE" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    await fetchBooks();
+  } catch (err) {
+    alert(`Gagal menghapus buku: ${err.message}`);
+  }
+}
+
+function exportCsv() {
+  const header = ["id", "title", "author", "available_copies", "total_copies"];
+  const lines = [
+    header.join(","),
+    ...filteredBooks.map((b) =>
+      [
+        b.id,
+        `"${String(b.title ?? "").replace(/"/g, '""')}"`,
+        `"${String(b.author ?? "").replace(/"/g, '""')}"`,
+        b.available_copies ?? 0,
+        b.total_copies ?? 0,
+      ].join(",")
+    ),
+  ];
+  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "katalog-buku.csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+document.getElementById("btnAdd").addEventListener("click", openAdd);
+document.getElementById("btnCancel").addEventListener("click", closeModal);
+document.getElementById("btnExport").addEventListener("click", exportCsv);
+bookForm.addEventListener("submit", saveBook);
+[q, st].forEach((el) => el.addEventListener("input", render));
+document.getElementById("all").addEventListener("change", (e) => {
+  document.querySelectorAll(".r").forEach((c) => (c.checked = e.target.checked));
+});
+
+fetchBooks();
+</script>
+</body>
+</html>

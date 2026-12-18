@@ -166,7 +166,7 @@
   toggle.addEventListener('click', () => {
     const tampil = sandi.type === 'password';
     sandi.type = tampil ? 'text' : 'password';
-    toggle.textContent = tampil ? 'Hide' : 'See';
+    toggle.textContent = tampil ? 'Sembunyi' : 'Lihat';
     toggle.setAttribute('aria-pressed', tampil);
   });
 
@@ -177,8 +177,8 @@
     catch (e) { return []; }
   };
 
-  // Kalau sudah login, langsung ke profile
-  try { if (localStorage.getItem('lembar_sesi')) location.replace('profile.html'); } catch (e) {}
+  // Jika sudah login, langsung ke dashboard (tanpa profile.html)
+  try { if (localStorage.getItem('lembar_sesi')) location.replace('dashboard.html'); } catch (e) {}
 
   document.getElementById('form-login').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -187,17 +187,14 @@
     const email = document.getElementById('email').value.trim().toLowerCase();
     const tampilkan = (teks) => { pesan.textContent = teks; pesan.classList.add('show'); };
 
-    // 1. Cek kolom kosong
     if (!email || !sandi.value) return tampilkan('Email atau kata sandi belum diisi.');
 
-    // 2. Cek email dan kata sandi
     const akun = [AKUN_DEMO, ...ambilAkun()]
       .find((a) => a.email === email && a.sandi === sandi.value);
     if (!akun) return tampilkan('Email atau kata sandi salah.');
 
-    // 3. Simpan sesi lalu pindah ke halaman profile
     localStorage.setItem('lembar_sesi', JSON.stringify({ nama: akun.nama, email: akun.email }));
-    location.href = 'profile.html';
+    location.href = 'dashboard.html';
   });
 </script>
 </body>

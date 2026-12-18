@@ -1,0 +1,15 @@
+{
+  "name": "mini-library-cloud-backend",
+  "version": "1.0.0",
+  "description": "REST API Mini Library Cloud berbasis Node.js & Express dengan penyimpanan JSON",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0"
+  }
+}
